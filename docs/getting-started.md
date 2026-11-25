@@ -14,12 +14,14 @@ the writing commands should also work on Linux (the test suite runs there), but 
 browser windows are macOS-only.
 
 ```sh
-curl -fsSL https://bun.sh/install | bash     # if you don't have Bun
+brew install oven-sh/bun/bun                 # if you don't have Bun (or Bun's own installer, below)
 bun add -g @openthink/pablo
 pablo --version
 ```
 
 `npm install -g @openthink/pablo` also works; pablo still runs on Bun.
+Without Homebrew, Bun's installer is `curl -fsSL https://bun.sh/install | bash`
+(it runs a script from bun.sh, so read it first if you prefer).
 
 The commands that open a window (`review`, `mixer`) need one more step,
 which you can skip if you will not use them:

@@ -3,7 +3,10 @@ name: release
 # Publishes @openthink/pablo-core, @openthink/pablo-tui and @openthink/pablo (the cli) to npm, in that
 # dependency order, all at one version. One trigger:
 #   - workflow_dispatch: run it by hand from the Actions tab, on main. The build and publish jobs' `if:` skip any other
-#     branch, so a build that never passed the stamp gate on main cannot reach npm with a provenance attestation.
+#     branch, but that gate is not the security boundary: a dispatch runs the workflow file from the dispatched
+#     branch, so anyone who can push a branch can delete the `if:` there. What keeps unreviewed code off npm is the
+#     `npm-release` environment's deployment-branch rule (main only) and its required reviewers, set in the repo
+#     settings, plus each package's Trusted Publisher naming that environment. See CONTRIBUTING.md.
 #   There is deliberately no `push: tags` trigger. A tag can point at any commit, including one on a branch that
 #   was never reviewed, so a tag-triggered publish would let anyone able to push a tag ship unreviewed code with
 #   valid provenance. Do not add one back, even if tags are mirrored (.stamp/mirror.yml).
@@ -152,8 +155,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Configure this environment in the repo settings (required reviewers, deployment branches: main only) and
-    # name it in each package's npm Trusted Publisher, so only this job's OIDC token can publish. GitHub creates
-    # it unprotected on the first run if it does not exist yet.
+    # name it in each package's npm Trusted Publisher, so only this job's OIDC token can publish. This rule, not
+    # the `if:` above, is what stops a branch-dispatched run with an edited copy of this file. GitHub creates the
+    # environment unprotected on the first run if it does not exist yet.
     environment: npm-release
     # id-token: write is the only grant: OIDC for npm Trusted Publishing and for --provenance. No contents
     # permission: this job does not check out the repo.
