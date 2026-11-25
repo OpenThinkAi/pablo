@@ -72,7 +72,9 @@ Each package needs this repository's `release.yml` set as its Trusted Publisher 
 npmjs.com before its first automated publish, with `npm-release` as its environment.
 The publish job runs in that GitHub environment: give it required reviewers and limit
 its deployment branches to `main` (repo Settings -> Environments), so a publish waits
-for a second approval and no other job's token is accepted.
+for a second approval and no other job's token is accepted. These settings are the
+real publish gate: the workflow's `if: ref == main` lines live in the file a dispatch
+reads from the dispatched branch, so they only stop honest mistakes.
 
 Every release also gets a documentation pass: check README.md and `docs/` against
 what the release actually does.

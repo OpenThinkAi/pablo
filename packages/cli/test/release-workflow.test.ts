@@ -133,3 +133,26 @@ test("the stamp mirror's tag comment does not say tags publish", () => {
   expect(mirror).not.toMatch(/publish on tag push/);
   expect(mirror).toMatch(/tags do not publish/i);
 });
+
+test("the header names the npm-release environment, not the `if:` gate, as the publish boundary", () => {
+  // A workflow_dispatch run reads release.yml from the dispatched branch, so the `if:` lines can be deleted there
+  // (oaudit AGT-2706). The comment must not claim they stop unreviewed code reaching npm.
+  const text = readFileSync(WORKFLOW, "utf8");
+  expect(text).not.toMatch(/cannot reach npm/);
+  expect(text).toMatch(/not the security boundary/);
+});
+
+test("bun.lock records each workspace package at its package.json version", () => {
+  // Release bumps edit packages/*/package.json; bun install does not rewrite a workspace's version in bun.lock,
+  // so a stale lock goes unnoticed unless something checks it (oaudit AGT-2706).
+  const root = join(import.meta.dir, "..", "..", "..");
+  const lock = readFileSync(join(root, "bun.lock"), "utf8");
+  for (const pkg of ["cli", "core", "tui"]) {
+    const manifest = JSON.parse(readFileSync(join(root, "packages", pkg, "package.json"), "utf8")) as {
+      name: string;
+      version: string;
+    };
+    const entry = new RegExp(`"packages/${pkg}": \\{\\s*"name": "${manifest.name}",\\s*"version": "([^"]+)"`);
+    expect({ pkg, version: lock.match(entry)?.[1] }).toEqual({ pkg, version: manifest.version });
+  }
+});
